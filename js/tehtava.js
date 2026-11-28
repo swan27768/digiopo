@@ -355,7 +355,7 @@ window.addEventListener("load", async function () {
 
       const lataaBtn = document.createElement("button");
       lataaBtn.type = "button";
-      lataaBtn.textContent = "⬇ Tallenna omalle koneelle";
+      lataaBtn.textContent = "⬇ Lataa PDF";
       lataaBtn.style.cssText =
         "background:linear-gradient(135deg,#10b981,#059669);color:#fff;" +
         "border:none;padding:10px 18px;border-radius:10px;" +
@@ -364,18 +364,11 @@ window.addEventListener("load", async function () {
         const txt = summaryTA.value.trim();
         if (!txt) { alert("Kirjoita ensin yhteenveto!"); return; }
         const otsikko = task.title;
-        const blob = new Blob(
-          [otsikko + "\n" + "=".repeat(otsikko.length) + "\n\n" + txt],
-          { type: "text/plain;charset=utf-8" }
-        );
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = otsikko.replace(/[^\wäöåÄÖÅ\- ]/g, "").trim() + ".txt";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        window.DigiOpoPDF.lataa(
+          { otsikko: otsikko, ala: ["Päivämäärä: " + new Date().toLocaleDateString("fi-FI")],
+            osiot: [{ otsikko: "Yhteenveto", teksti: txt }] },
+          otsikko.replace(/[^\wäöåÄÖÅ\- ]/g, "").trim()
+        ).catch(function () { alert("PDF:n teko ei onnistunut. Yritä uudelleen."); });
         liveStatus.textContent = "✓ Tallennettu tiedostoksi";
         clearTimeout(liveStatus._t);
         liveStatus._t = setTimeout(function () { liveStatus.textContent = ""; }, 4000);
@@ -525,17 +518,11 @@ window.addEventListener("load", async function () {
 
   // Lataa-nappi
   function lataaTextTiedosto(filename, heading, content) {
-    const teksti =
-      heading + "\n" + "=".repeat(heading.length) + "\n\n" + content;
-    const blob = new Blob([teksti], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    window.DigiOpoPDF.lataa(
+      { otsikko: heading, ala: ["Päivämäärä: " + new Date().toLocaleDateString("fi-FI")],
+        osiot: [{ otsikko: "Vastaukseni", teksti: content }] },
+      filename
+    ).catch(function () { alert("PDF:n teko ei onnistunut. Yritä uudelleen."); });
   }
 
   if (downloadBtn && notes) {
@@ -543,7 +530,7 @@ window.addEventListener("load", async function () {
       const text = notes.value || "";
       const safeFileName =
         task.title.replace(/[^\wäöåÄÖÅ\- ]/g, "").trim();
-      lataaTextTiedosto(safeFileName + ".txt", task.title, text);
+      lataaTextTiedosto(safeFileName, task.title, text);
     });
   }
 

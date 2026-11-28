@@ -310,8 +310,8 @@
       placeholder="Tänään opin, että…"
     ></textarea>
     <div class="btn-row">
-      <button class="btn btn-download" onclick="tallenna()" aria-label="Tallenna yhteenveto tekstitiedostona omalle koneelle">
-        ⬇ Tallenna omalle koneelle
+      <button class="btn btn-download" onclick="tallenna()" aria-label="Lataa yhteenveto PDF-tiedostona">
+        ⬇ Lataa PDF
       </button>
       <button class="btn btn-classroom" onclick="avaaClassroom()" aria-label="Avaa Google Classroom palauttaaksesi tehtävän">
         📤 Palauta Classroomiin
@@ -332,12 +332,12 @@
       alert('Kirjoita ensin yhteenveto!');
       return;
     }
-    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'yhteenveto_kirja-kiinni.txt';
-    a.click();
-    URL.revokeObjectURL(a.href);
+    const pvm = new Date().toLocaleDateString('fi-FI');
+    DigiOpoPDF.lataa(
+      { otsikko: 'Kirja kiinni – mitä muistat?', ala: ['7. luokka · Yhteenveto', 'Päivämäärä: ' + pvm],
+        osiot: [{ otsikko: 'Mitä opin tänään?', teksti: text }] },
+      'yhteenveto_kirja-kiinni'
+    ).catch(function () { alert('PDF:n teko ei onnistunut. Yritä uudelleen.'); });
   }
 
   function avaaClassroom() {
@@ -346,5 +346,6 @@
 </script>
 
 <script src="/js/tekijanoikeus.js" defer></script>
+<script src="/js/lataa-pdf.js"></script>
 </body>
 </html>

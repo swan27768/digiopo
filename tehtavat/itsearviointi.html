@@ -15,7 +15,7 @@
 <script>
 /* Itsearviointi-lomake (1–5). Avataan luokkasivulta iframeen:
    tehtavat/itsearviointi.html?luokka=7|8|9&kieli=fi
-   Mitään ei lähetetä palvelimelle: oppilas lataa vastauksensa tekstitiedostona
+   Mitään ei lähetetä palvelimelle: oppilas lataa vastauksensa PDF-tiedostona
    ja palauttaa sen opettajalle Google Classroomin kautta. */
 (function () {
   "use strict";
@@ -152,14 +152,8 @@
     for (var i = 0; i < 5; i++) txt += (i + 1) + ". " + V[i] + "\n   " + vastaukset[i] + " / 5\n\n";
     txt += T.muutos + "\n6. " + T.v6 + "\n   " + vastaukset[5] + " / 5\n\n";
     txt += "================================\n" + T.lopetus + "\n";
-    var blob = new Blob(["\ufeff" + txt], { type: "text/plain;charset=utf-8" });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = T.tiedosto + "_" + LUOKKA + "lk_" + nimi.replace(/[åä]/gi, "a").replace(/ö/gi, "o").replace(/\s+/g, "_").replace(/[^\w-]/g, "") + "_" + pvm.replace(/\./g, "-") + ".txt";
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 1500);
+    var tiedosto = T.tiedosto + "_" + LUOKKA + "lk_" + nimi.replace(/[åä]/gi, "a").replace(/ö/gi, "o").replace(/\s+/g, "_").replace(/[^\w-]/g, "") + "_" + pvm.replace(/\./g, "-");
+    return DigiOpoPDF.tekstista(txt, tiedosto);
   }
 
   function piirra() {
@@ -210,9 +204,15 @@
         viesti.textContent = T.puuttuu;
         return;
       }
-      lataaTiedosto();
-      ladattu = true;
-      piirra();
+      viesti.className = "itsearv-viesti";
+      viesti.textContent = "";
+      lataaTiedosto().then(function () {
+        ladattu = true;
+        piirra();
+      }).catch(function () {
+        viesti.className = "itsearv-viesti virhe";
+        viesti.textContent = ({ sv: "PDF-filen kunde inte skapas. Försök igen.", en: "Could not create the PDF. Please try again." })[kieli()] || "PDF:n teko ei onnistunut. Yritä uudelleen.";
+      });
     });
   }
 
@@ -221,5 +221,6 @@
 })();
 </script>
 <script src="/js/tekijanoikeus.js" defer></script>
+<script src="/js/lataa-pdf.js"></script>
 </body>
 </html>

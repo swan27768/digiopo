@@ -444,8 +444,11 @@
 
     var ilm = el('p', { class: 'pr-ilmoitus', role: 'status', hidden: 'hidden' }, 'Tiedosto tallennettu! Voit palauttaa sen opettajalle.');
     var rivi = el('div', { class: 'pr-rivi' });
-    var lataaNappi = el('button', { type: 'button', class: 'pr-nappi vihrea' }, '⬇ Tallenna vastaukseni');
-    lataaNappi.addEventListener('click', function () { lataaTiedosto(t); ilm.hidden = false; setTimeout(function () { ilm.hidden = true; }, 4000); });
+    var lataaNappi = el('button', { type: 'button', class: 'pr-nappi vihrea' }, '⬇ Lataa vastaukseni (PDF)');
+    lataaNappi.addEventListener('click', function () {
+      lataaTiedosto(t).then(function () { ilm.hidden = false; setTimeout(function () { ilm.hidden = true; }, 4000); })
+        .catch(function () { alert('PDF:n teko ei onnistunut. Yritä uudelleen.'); });
+    });
     var uusi = el('button', { type: 'button', class: 'pr-nappi hento' }, 'Kokeile toista tilannetta');
     uusi.addEventListener('click', function () { tila = alkutila(); menePaikalle(0); });
     var takaisin = el('button', { type: 'button', class: 'pr-nappi hento' }, '← Takaisin');
@@ -469,11 +472,7 @@
       '1. Helpoin ja vaikein näkökulma', tila.pohdinta.p1 || '(ei vastausta)', '',
       '2. Näkökulma, jota käytän harvoin', tila.pohdinta.p2 || '(ei vastausta)', '',
       '3. Missä haluan kokeilla seuraavaksi', tila.pohdinta.p3 || '(ei vastausta)'];
-    var blob = new Blob([rivit.join('\n')], { type: 'text/plain;charset=utf-8' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'paatosraati.txt';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    return window.DigiOpoPDF.tekstista(rivit.join('\n'), 'paatosraati', { vari: [109, 40, 217] });
   }
 
   function piirra() {

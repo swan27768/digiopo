@@ -227,7 +227,7 @@
                 <p style="margin:0 0 12px;font-size:0.92rem;color:#334155;">Tiedostoon tulevat kaikki vastauksesi tehtävistä 1–4. Lataa se koneelle, lisää se Google Classroomiin ja paina Palauta.</p>
                 <button type="button" onclick="lataaTulevaisuus9()" style="background:#059669;color:#fff;border:none;border-radius:8px;padding:10px 18px;font-weight:600;font-size:0.95rem;cursor:pointer;">💾 Lataa tehtävä</button>
                 <p id="tm5-lataus-status" role="status" aria-live="polite" style="margin:10px 0 0;font-size:0.9rem;"></p>
-                <p style="margin:8px 0 0;font-size:0.85rem;color:#555;">Tiedosto löytyy koneen Lataukset-kansiosta nimellä <em>tulevaisuus_9lk.txt</em>. Pidä se myös itselläsi.</p>
+                <p style="margin:8px 0 0;font-size:0.85rem;color:#555;">Tiedosto löytyy koneen Lataukset-kansiosta nimellä <em>tulevaisuus_9lk.pdf</em>. Pidä se myös itselläsi.</p>
               </div>
             </div>
           </div>
@@ -573,14 +573,11 @@
 'TEHTÄVÄ 3 — MITEN SUHTAUDUN TULEVAISUUTEEN?\n\n' + tavat + '\n\nPohdintani:\n' + v('tm4-vastaus') + '\n\n' +
 'TEHTÄVÄ 4 — OMA PIENI ASKEL\n\n' + v('tm5-askel') + '\n\n' +
 '==========================================\nDigiOpo · Tulevaisuus · 9. luokka\n';
-          try {
-            var blob = new Blob([teksti], { type: 'text/plain;charset=utf-8' });
-            var url = URL.createObjectURL(blob);
-            var a = document.createElement('a'); a.href = url; a.download = 'tulevaisuus_9lk.txt';
-            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+          st.style.color = '#4b5563'; st.textContent = 'Tehdään PDF…';
+          DigiOpoPDF.tekstista(teksti, 'tulevaisuus_9lk', { vari: [13, 148, 136] }).then(function () {
             st.style.color = '#166534';
-            st.textContent = '✓ Tehtävä on ladattu. Muista palauttaa se Classroomiin.';
-          } catch (e) { virhe('Lataus ei onnistunut. Kokeile uudelleen.'); }
+            st.textContent = '✓ Tehtävä on ladattu PDF:nä. Muista palauttaa se Classroomiin.';
+          }).catch(function () { virhe('Lataus ei onnistunut. Kokeile uudelleen.'); });
         }
 
         function toggleTM5() {
@@ -685,5 +682,6 @@
           try { window.parent.location.hash = a.getAttribute('data-ylos'); } catch (x) { window.open(a.href, '_top'); }
         });
 </script>
+<script src="/js/lataa-pdf.js"></script>
 </body>
 </html>

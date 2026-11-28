@@ -1137,7 +1137,7 @@
           <li>Paina <strong>Lataa vastauksesi</strong> -nappia alla.</li>
           <li>
             Tiedosto tallentuu laitteellesi nimellä
-            <strong>robo-vastaukset.txt</strong>.
+            <strong>robo-vastaukset.pdf</strong>.
           </li>
           <li>Avaa Google Classroom ja palauta tiedosto tehtävään.</li>
         </ol>
@@ -1383,7 +1383,7 @@
       }
 
       // ==========================================
-      // LATAA VASTAUKSET TXT-TIEDOSTONA
+      // LATAA VASTAUKSET PDF-TIEDOSTONA
       // ==========================================
 
       function downloadAnswers() {
@@ -1406,15 +1406,8 @@
           `💡 Mikä minua kiinnostaa:\n${interestVal}\n` +
           (interestFeedback ? `${interestFeedback}\n` : "");
 
-        const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "robo-vastaukset.txt";
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        DigiOpoPDF.tekstista(content, "robo-vastaukset", { vari: [37, 99, 235] })
+          .catch(function () { alert("PDF:n teko ei onnistunut. Yritä uudelleen."); });
       }
 
       function restart() {
@@ -1457,5 +1450,6 @@
       }
     </script>
   <script src="/js/tekijanoikeus.js" defer></script>
+<script src="/js/lataa-pdf.js"></script>
 </body>
 </html>

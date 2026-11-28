@@ -513,7 +513,7 @@
     </div>
     <div class="vinkki">
       <strong>Muista palauttaa tehtävä Classroomiin!</strong> Lataa tiedosto tästä napista. Lisää se sitten Classroomiin ja paina Palauta.<br>
-      <strong>Pidä koonti myös itselläsi.</strong> Se löytyy koneen Lataukset-kansiosta nimellä <em>aikamatka_tulevaisuuteen.txt</em>. Tarvitset sitä seuraavassa tehtävässä, Unelmatoimistossa.
+      <strong>Pidä koonti myös itselläsi.</strong> Se löytyy koneen Lataukset-kansiosta nimellä <em>aikamatka_tulevaisuuteen.pdf</em>. Tarvitset sitä seuraavassa tehtävässä, Unelmatoimistossa.
     </div>
     <p class="vahvistus" id="vahvistus" role="status">✓ Tehtävä on ladattu. Muista palauttaa se Classroomiin. Pidä koonti tallessa, sillä tarvitset sitä seuraavassa tehtävässä.</p>
 
@@ -644,16 +644,9 @@ function lataaKoonti() {
 "==========================================\n" +
 "DigiOpo · Tulevaisuus · 7. luokka\n";
 
-  var blob = new Blob([teksti], { type: "text/plain;charset=utf-8" });
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement("a");
-  a.href = url;
-  a.download = "aikamatka_tulevaisuuteen.txt";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  document.getElementById("vahvistus").style.display = "block";
+  DigiOpoPDF.tekstista(teksti, "aikamatka_tulevaisuuteen", { vari: [124, 58, 237] })
+    .then(function () { document.getElementById("vahvistus").style.display = "block"; })
+    .catch(function () { alert("PDF:n teko ei onnistunut. Yritä uudelleen."); });
 }
 
 function aloitaAlusta() {
@@ -668,5 +661,6 @@ function aloitaAlusta() {
 }
 </script>
 <script src="/js/tekijanoikeus.js" defer></script>
+<script src="/js/lataa-pdf.js"></script>
 </body>
 </html>

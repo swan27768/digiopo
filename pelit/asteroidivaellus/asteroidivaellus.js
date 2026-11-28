@@ -139,7 +139,7 @@
       k.appendChild(ta);
     });
     var rivi = luo("div", "av-rivi");
-    var lataa = luo("button", "av-nappi", "Lataa vastaukset");
+    var lataa = luo("button", "av-nappi", "Lataa vastaukset (PDF)");
     lataa.type = "button";
     lataa.addEventListener("click", function () { lataaTiedosto(kentat); });
     var uusi = luo("button", "av-nappi toissijainen", "Pelaa uudestaan");
@@ -159,15 +159,8 @@
       var ta = kentat[q.id];
       teksti += q.kysymys + "\n" + (ta ? ta.value : "") + "\n\n";
     });
-    var blob = new Blob([teksti], { type: "text/plain;charset=utf-8" });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = "asteroidivaellus-pohdinta.txt";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    window.DigiOpoPDF.tekstista(teksti, "asteroidivaellus-pohdinta", { vari: [49, 46, 129] })
+      .catch(function () { alert("PDF:n teko ei onnistunut. Yritä uudelleen."); });
   }
 
   alku();

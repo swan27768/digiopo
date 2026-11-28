@@ -318,7 +318,7 @@
       </div>
 
       <div style="text-align:center">
-        <button class="btn" id="saveBtn">Tallenna kooste</button>
+        <button class="btn" id="saveBtn">Lataa kooste (PDF)</button>
         <button class="btn ghost" id="printBtn">Tulosta / tallenna PDF</button>
       </div>
     </div>
@@ -462,15 +462,8 @@
 
   function saveText(){
     var text = buildText();
-    var blob = new Blob([text], {type:'text/plain;charset=utf-8'});
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = 'TET-starttilista.txt';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    DigiOpoPDF.tekstista(text, 'TET-starttilista', { vari: [234, 88, 12] })
+      .catch(function(){ alert('PDF:n teko ei onnistunut. Yritä uudelleen tai käytä Tulosta / tallenna PDF -nappia.'); });
   }
 
   // Wire up events
@@ -491,6 +484,7 @@
   refresh();
 })();
 </script>
+<script src="/js/lataa-pdf.js"></script>
 <script src="/js/tekijanoikeus.js" defer></script>
 </body>
 </html>

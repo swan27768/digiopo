@@ -27,6 +27,15 @@
   .bonus textarea { min-height:80px; margin-top:8px; }
   #ilmoitus { min-height:1px; border-radius:8px; font-size:.88rem; color:#166534; margin-bottom:12px; }
   #ilmoitus.nayta { background:#dcfce7; border:1px solid #86efac; padding:10px 14px; }
+  .lataus { background:#fff; border:1.5px solid var(--teal-border); border-radius:14px; padding:16px 18px; margin-bottom:14px; }
+  .lataus p { font-size:.92rem; color:var(--muted); margin-bottom:10px; }
+  .lataa-btn { display:inline-flex; align-items:center; gap:8px; background:var(--teal); color:#fff; border:0; border-radius:10px; padding:11px 20px; font:inherit; font-weight:700; font-size:1rem; cursor:pointer; }
+  .lataa-btn:hover { background:#115e59; }
+  .lataa-btn:disabled { opacity:.6; cursor:wait; }
+  .lataa-btn:focus-visible { outline:3px solid #7b74d8; outline-offset:2px; }
+  #lataus-tila { margin-top:10px; font-size:.9rem; min-height:1px; }
+  #lataus-tila.ok { color:#166534; }
+  #lataus-tila.virhe { color:#b91c1c; }
   .vinkki { background:var(--teal-fill); border-left:3px solid var(--teal); border-radius:0 8px 8px 0; padding:12px 14px; font-size:.9rem; color:#134e4a; }
 </style>
 </head>
@@ -71,6 +80,12 @@
 
   <div id="ilmoitus" role="status" aria-live="polite" aria-atomic="true"></div>
 
+  <div class="lataus">
+    <p><strong>Palauta näin:</strong> lataa vastauksesi PDF-tiedostona, tallenna se Drive-kansioosi ja palauta se Classroomin kautta opettajalle. Vastaukset eivät säily koneella, kun suljet selaimen.</p>
+    <button type="button" class="lataa-btn" id="lataa-pdf" onclick="lataaPdf()"><span aria-hidden="true">⬇</span> Lataa vastaukset (PDF)</button>
+    <div id="lataus-tila" role="status" aria-live="polite"></div>
+  </div>
+
   <div class="vinkki"><strong>Miksi tämä on tärkeää?</strong> Kun tiedät, miten opit parhaiten, voit etsiä töitä ja opiskelupaikkoja, joissa oppiminen tapahtuu sinulle sopivalla tavalla.</div>
 </main>
 <script>
@@ -84,11 +99,33 @@ KENTAT.forEach(function(n){
 function tallenna(){
   try { KENTAT.forEach(function(n){ localStorage.setItem('tetOppiminen' + n, document.getElementById('tetOppiminen' + n).value); }); } catch(e) {}
   var i = document.getElementById('ilmoitus');
-  i.textContent = '✓ Vastauksesi on tallennettu tähän selaimeen.';
+  i.textContent = '✓ Vastaukset muistissa, kunnes suljet selaimen. Muista ladata PDF.';
   i.classList.add('nayta');
   clearTimeout(window._t);
   window._t = setTimeout(function(){ i.textContent=''; i.classList.remove('nayta'); }, 3000);
 }
+function lataaPdf(){
+  var tila = document.getElementById('lataus-tila'), nappi = document.getElementById('lataa-pdf');
+  function arvo(n){ var e = document.getElementById('tetOppiminen' + n); return e ? e.value.trim() : ''; }
+  function kysymys(n){ var l = document.querySelector('label[for="tetOppiminen' + n + '"]'); return l ? l.textContent.trim() : ''; }
+  if (!arvo('1') && !arvo('2') && !arvo('3')) {
+    tila.className = 'virhe'; tila.textContent = 'Kirjoita ensin vastaus ainakin yhteen kysymykseen.'; return;
+  }
+  var osiot = ['1','2','3'].map(function(n){ return { otsikko: n + '. ' + kysymys(n), teksti: arvo(n) }; });
+  if (arvo('Bonus')) osiot.push({ otsikko: 'Lisäkysymys: ' + kysymys('Bonus'), teksti: arvo('Bonus') });
+  var d = new Date(), pvm = d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear();
+  nappi.disabled = true; tila.className = ''; tila.textContent = 'Tehdään PDF…';
+  DigiOpoPDF.lataa(
+    { otsikko: 'Miten minä opin?', ala: ['Lisätehtävä TET:n jälkeen · 9. luokka', 'Päivämäärä: ' + pvm], osiot: osiot },
+    'TET_miten_mina_opin_' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(),
+    { vari: [15, 118, 110] }
+  ).then(function(nimi){
+    tila.className = 'ok'; tila.textContent = '✓ Ladattu: ' + nimi + '. Palauta tiedosto Classroomiin.';
+  }).catch(function(){
+    tila.className = 'virhe'; tila.textContent = 'PDF:n teko ei onnistunut. Yritä hetken päästä uudelleen.';
+  }).then(function(){ nappi.disabled = false; });
+}
 </script>
+<script src="/js/lataa-pdf.js"></script>
 </body>
 </html>

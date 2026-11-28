@@ -3618,12 +3618,16 @@
       if (v.korttiTop && v.korttiTop.length) t += "Ehdotetut ammatit: " + v.korttiTop.join(", ") + "\n";
       if (D.aikaRivi && typeof v.aika === "number" && v.aika > 0) t += D.aikaRivi + " " + setup.kello(v.aika) + "\n";
       t += tehtavaTeksti(tila);
-      var blob = new Blob([t], { type: "text/plain;charset=utf-8" });
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = D.ala + "_" + (v.korttiNimi ? v.korttiNimi.replace(/\s+/g, "_") : "vastaukset") + ".txt";
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      var nimi = D.ala + "_" + (v.korttiNimi ? v.korttiNimi.replace(/\s+/g, "_") : "vastaukset");
+      function tee() {
+        return window.DigiOpoPDF.tekstista(t, nimi).catch(function () { alert("PDF:n teko ei onnistunut. Yritä uudelleen."); });
+      }
+      if (window.DigiOpoPDF) return tee();
+      var s = document.createElement("script");
+      s.src = "/js/lataa-pdf.js";
+      s.onload = tee;
+      s.onerror = function () { alert("PDF:n teko ei onnistunut. Tarkista verkkoyhteys ja yritä uudelleen."); };
+      document.head.appendChild(s);
     };
 
     window.tyhjennaKaikki = function (nappi) {

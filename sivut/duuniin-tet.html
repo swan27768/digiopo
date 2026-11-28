@@ -543,7 +543,7 @@
 
   <div class="card-secondary">
     <div class="section-label">Lähetä tulokset opettajalle</div>
-    <p style="font-size:14px;color:var(--text-secondary);margin-bottom:1rem;line-height:1.6;">Lataa tuloksesi tekstitiedostona ja palauta se opettajalle Google Classroomin tai Wilman kautta. Tiedostossa on yhteenveto vastauksistasi kaikilta kierroksilta, jotka olet pelannut tällä kertaa.</p>
+    <p style="font-size:14px;color:var(--text-secondary);margin-bottom:1rem;line-height:1.6;">Lataa tuloksesi PDF-tiedostona ja palauta se opettajalle Google Classroomin tai Wilman kautta. Tiedostossa on yhteenveto vastauksistasi kaikilta kierroksilta, jotka olet pelannut tällä kertaa.</p>
     <ol class="dl-steps">
       <li>Paina "Lataa tulokset" – tiedosto tallentuu koneellesi</li>
       <li>Avaa Google Classroom tai Wilma</li>
@@ -1417,13 +1417,10 @@ function downloadResults(){
     });
   });
   txt+=line+'Lähetetty opettajalle Google Classroomin tai Wilman kautta.\n';
-  const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;
-  a.download='TET-tulokset_'+name.replace(/\s+/g,'_')+'_'+date.replace(/\./g,'-')+'.txt';
-  document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(url),1500);
   const btn=document.getElementById('btn-dl');
-  btn.textContent='✓ Tiedosto ladattu!';btn.className='btn btn-success';
+  DigiOpoPDF.tekstista(txt,'TET-tulokset_'+name.replace(/\s+/g,'_')+'_'+date.replace(/\./g,'-'),{vari:[234,88,12]})
+    .then(()=>{btn.textContent='✓ PDF ladattu!';btn.className='btn btn-success';})
+    .catch(()=>{btn.textContent='Lataus ei onnistunut – yritä uudelleen';});
 }
 
 function sendHeight(){
@@ -1442,5 +1439,6 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.re
 function shuffle(a){const r=a.slice();for(let i=r.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[r[i],r[k]]=[r[k],r[i]];}return r;}
 </script>
 <script src="/js/tekijanoikeus.js" defer></script>
+<script src="/js/lataa-pdf.js"></script>
 </body>
 </html>

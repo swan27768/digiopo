@@ -389,7 +389,7 @@
 
   <div class="card-secondary">
     <div class="section-label">Lähetä tulokset opettajalle</div>
-    <p style="font-size:14px;color:var(--text-secondary);margin-bottom:1rem;line-height:1.6;">Lataa tuloksesi tekstitiedostona ja palauta se opettajalle Google Classroomin tai Wilman kautta.</p>
+    <p style="font-size:14px;color:var(--text-secondary);margin-bottom:1rem;line-height:1.6;">Lataa tuloksesi PDF-tiedostona ja palauta se opettajalle Google Classroomin tai Wilman kautta.</p>
     <ol class="dl-steps">
       <li>Paina "Lataa tulokset" – tiedosto tallentuu koneellesi</li>
       <li>Avaa Google Classroom tai Wilma</li>
@@ -648,13 +648,10 @@ function downloadResults(){
     txt+=`${i+1}. ${a.module} – ${a.sit}\n   ${m} ${a.ans}${a.hintUsed?' (vihje käytetty)':''}\n\n`;
   });
   txt+='================================\nLähetetty opettajalle Google Classroomin tai Wilman kautta.\n';
-  const blob=new Blob([txt],{type:'text/plain;charset=utf-8'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;
-  a.download=`TET-tulokset_${name.replace(/\s+/g,'_')}_${date.replace(/\./g,'-')}.txt`;
-  a.click();URL.revokeObjectURL(url);
   const btn=document.getElementById('btn-dl');
-  btn.textContent='✓ Tiedosto ladattu!';btn.className='btn btn-success';
+  DigiOpoPDF.tekstista(txt,`TET-tulokset_${name.replace(/\s+/g,'_')}_${date.replace(/\./g,'-')}`,{vari:[234,88,12]})
+    .then(()=>{btn.textContent='✓ PDF ladattu!';btn.className='btn btn-success';})
+    .catch(()=>{btn.textContent='Lataus ei onnistunut – yritä uudelleen';});
 }
 
 function restartGame(){show('s-start');}
@@ -670,5 +667,6 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.re
 function shuffle(a){return a.slice().sort(()=>Math.random()-.5);}
 </script>
 <script src="/js/tekijanoikeus.js" defer></script>
+<script src="/js/lataa-pdf.js"></script>
 </body>
 </html>
