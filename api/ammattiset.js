@@ -12,6 +12,7 @@
 import { kirjaaVirhe } from './_lib/virhelogi.js';
 import { haeIp, vertaaSalaisuus } from './_lib/turva.js';
 import { rateLimitSallittu } from './_lib/rate.js';
+import { tarkistaNimimerkki, tarkistaKoulu } from './_lib/nimisuodatin.js';
 
 const SUPABASE_URL         = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY;
@@ -133,6 +134,9 @@ export default async function handler(req, res) {
       if (!id || !nimi || !koulu || isNaN(pisteet) || pisteet < 0) {
         return res.status(400).json({ ok: false, virhe: "virheelliset_parametrit" });
       }
+      // Tulostaulu näkyy kaikille kouluille: sama nimimerkkisuodatin kuin Tiedon temppelissä
+      const nimiVirhe = tarkistaNimimerkki(nimi) || tarkistaKoulu(koulu) || tarkistaKoulu(luokka);
+      if (nimiVirhe) return res.status(400).json({ ok: false, virhe: nimiVirhe });
 
       const r = await sb("rpc/ammattiset_tallenna_tulos", {
         method: "POST",

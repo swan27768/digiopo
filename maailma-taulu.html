@@ -652,7 +652,7 @@ function renderGalleria(ilmoitukset) {
   grid.className = 'gallery-grid';
   ilmoitukset.forEach(il => {
     const onTykatty = tykkaamattu.includes(il.id);
-    const tiimi = il.jasenet.map(j => `<strong>${j.rooli}</strong>: ${j.nimi}`).join(' · ');
+    const tiimi = il.jasenet.map(j => `<strong>${escHtml(j.rooli)}</strong>: ${escHtml(j.nimi)}`).join(' · ');
     const card = document.createElement('div');
     card.className = 'gal-card';
     card.innerHTML = `
@@ -660,13 +660,17 @@ function renderGalleria(ilmoitukset) {
       <div class="gal-team">${tiimi}</div>
       <div class="gal-idea">${escHtml(il.idea)}</div>
       <div class="gal-actions">
-        <button class="gal-btn ${onTykatty ? 'liked' : ''}" onclick="tykkaa('${il.id}', this)" aria-label="Tykkää">
-          👍 ${il.tykkaukset || 0}
+        <button class="gal-btn ${onTykatty ? 'liked' : ''}" aria-label="Tykkää">
+          👍 ${Number(il.tykkaukset) || 0}
         </button>
-        <button class="suurenna-btn" onclick='suurenna(${JSON.stringify(il)})' aria-label="Suurenna opettajan näyttöä varten">
+        <button class="suurenna-btn" aria-label="Suurenna opettajan näyttöä varten">
           🔍 Suurenna
         </button>
       </div>`;
+    // Tapahtumat liitetään koodista (ei tekstistä rakennettuja onclick-attribuutteja),
+    // jotta oppilaan kirjoittama teksti ei koskaan päädy suoritettavaksi koodiksi.
+    card.querySelector('.gal-btn').addEventListener('click', function () { tykkaa(il.id, this); });
+    card.querySelector('.suurenna-btn').addEventListener('click', function () { suurenna(il); });
     grid.appendChild(card);
   });
   container.innerHTML = '';
@@ -868,7 +872,7 @@ async function tyhjennaKaikki() {
 
 // ── Apufunktiot ──────────────────────────────────────────────────────────────
 function escHtml(s) {
-  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
 </script>

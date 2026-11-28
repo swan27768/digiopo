@@ -210,7 +210,8 @@
   try {
     var rp = new URLSearchParams(location.search).get('redirect');
     // Vain sama-alkuperäinen suhteellinen polku (estä avoin uudelleenohjaus).
-    if (rp && rp.charAt(0) === '/' && rp.charAt(1) !== '/') redirectTarget = rp;
+    // Vain sivuston sisäinen polku: "//" ja "/\" ohjaisivat vieraalle sivustolle
+    if (rp && /^\/(?![\/\\])[^\s\\]*$/.test(rp)) redirectTarget = rp;
   } catch (e) {}
 
   // Esitäytä jos jo tallennettu

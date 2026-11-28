@@ -86,7 +86,7 @@
   // Turvallinen paluuosoite: vain sivuston sisäinen polku sallitaan.
   var params = new URLSearchParams(location.search);
   var redir = params.get("redirect") || "/pelit/duuniskaba.html";
-  if (!/^\/[A-Za-z0-9_\-./?=&%]*$/.test(redir)) redir = "/pelit/duuniskaba.html";
+  if (!/^\/(?!\/)[A-Za-z0-9_\-./?=&%]*$/.test(redir)) redir = "/pelit/duuniskaba.html";
 
   var lk = params.get("luokka");
   if (["7","8","9"].indexOf(lk) !== -1) {
