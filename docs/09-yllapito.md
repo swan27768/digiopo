@@ -329,7 +329,8 @@ asiakas saa "Palvelinvirhe – yritä uudelleen".
 | Oire | Todennäköisin syy |
 |---|---|
 | Muutos ei näy tuotannossa | Välimuisti – ks. [08](08-julkaisu.md) |
-| Suojattu sivu ei ohjaa portille | `LISENSSI_JWT_SECRET` puuttuu → muuri pois päältä |
+| Suojattu sivu näyttää huoltosivun (503) | `LISENSSI_JWT_SECRET` puuttuu → lisää se Verceliin ja julkaise |
+| Suojattu sivu aukeaa ilman porttia | Hätäkatkaisu `MAKSUMUURI_POIS=1` on päällä |
 | Opettaja ei näe oppilaiden töitä | Koulunimet eivät täsmää – ks. [06](06-lisenssit.md) |
 | `liikaa_yrityksia` kesken tunnin | Rate limit, koko koulu jakaa IP:n – ks. [05](05-api.md) |
 | Hälytyssähköpostit lakkasivat | `RESEND_API_KEY` tai `ADMIN_EMAIL` |

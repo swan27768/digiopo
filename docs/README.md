@@ -40,8 +40,8 @@ Kansiorakenteen selitys.
 ### 02 – Käyttöönotto
 Kaikki `.env.example`-tiedoston muuttujat selitettynä: mihin kutakin
 tarvitaan, mistä arvo hankitaan ja mitä tapahtuu jos se puuttuu.
-Erityisesti `LISENSSI_JWT_SECRET` — sen puuttuminen sammuttaa maksumuurin
-(fail-open, tarkoituksellinen turvaventtiili).
+Erityisesti `LISENSSI_JWT_SECRET` — sen puuttuminen sulkee materiaalin kaikilta
+(fail-closed). Hätäkatkaisu tehdään muuttujalla `MAKSUMUURI_POIS=1`.
 Vercel-projektin luonti, ympäristömuuttujien vienti, domainin kytkentä,
 Upstash Redis -tietokannan luonti.
 

@@ -39,8 +39,11 @@ Selain pyytää /8luokka
         │
         ▼
 middleware.js
+        │  Onko MAKSUMUURI_POIS=1 (hätäkatkaisu)?
+        ├─ kyllä → next()  (muuri tarkoituksella pois päältä)
+        │
         │  Onko LISENSSI_JWT_SECRET asetettu?
-        ├─ ei  → next()  (muuri POIS PÄÄLTÄ, fail-open)
+        ├─ ei  → 503 huoltosivu / {"virhe":"huoltokatko"}  (fail-closed)
         │
         │  Onko evästettä digiopo_lisenssi?
         ├─ ei  → sivupyyntö:  302 → /liity.html?redirect=...
@@ -205,23 +208,30 @@ offline-tilassa ilman voimassa olevaa lisenssiä — eli maksumuurin ohi.
 
 ## 8. Fail-open-venttiilit
 
-Kolme kohtaa toimii puuttuvalla asetuksella niin, että **suojaus on pois
+Kaksi kohtaa toimii puuttuvalla asetuksella niin, että **suojaus on pois
 päältä** eikä mikään ilmoita siitä.
 
 | Muuttuja | Puuttuessa |
 |---|---|
-| `LISENSSI_JWT_SECRET` | Maksumuuri pois päältä, koko sisältö julkista |
 | `CRON_SECRET` | Cron-endpointit avoimia kenelle tahansa |
 | `UPSTASH_REDIS_REST_*` | Rate limit vain instanssikohtainen |
 
-Ensimmäinen on **tarkoituksellinen turvaventtiili**: jos muuri rikkoutuu kesken
-koulupäivän, nopein korjaus on poistaa ympäristömuuttuja ja tehdä uusi julkaisu.
-Sisältö avautuu kaikille, mutta opetus jatkuu.
+Molemmat ovat lähinnä varomattomuutta ja on syytä asettaa.
 
-Kaksi jälkimmäistä ovat lähinnä varomattomuutta. Molemmat on syytä asettaa.
+**Maksumuuri on fail-closed** (muutettu 28.11.2026):
+
+| Tila | Seuraus |
+|---|---|
+| `LISENSSI_JWT_SECRET` puuttuu | Materiaali kiinni kaikilta, huoltosivu 503 |
+| `MAKSUMUURI_POIS=1` | Hätäkatkaisu: materiaali auki kaikille, opettajan kirjautuminen toimii |
+
+Kadonnut tai väärin asetettu muuttuja ei siis koskaan avaa materiaalia
+vahingossa. Hätäkatkaisu: lisää `MAKSUMUURI_POIS=1` ja tee uusi julkaisu.
+Aamun vahti (`api/tarkista-virheet.js`) lähettää sähköpostin kummastakin tilasta.
 
 **Tarkista tuotannosta säännöllisesti:** avaa suojattu sivu ilman evästettä
-(yksityinen ikkuna). Jos et ohjaudu portille, muuri on pois päältä.
+(yksityinen ikkuna). Sinun pitää ohjautua portille. Jos sisältö aukeaa, hätäkatkaisu
+on päällä; jos näet huoltosivun, salaisuus puuttuu.
 
 ---
 

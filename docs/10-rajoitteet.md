@@ -78,20 +78,20 @@ endpointin rajaan. Yli 10 % rajasta on liikaa.
 
 ## 3. Fail-open-venttiilit
 
-Kolme kohtaa toimii puuttuvalla asetuksella niin, että **suojaus on pois
+Kaksi kohtaa toimii puuttuvalla asetuksella niin, että **suojaus on pois
 päältä eikä mikään ilmoita siitä**.
 
 | Muuttuja | Puuttuessa | Tarkoituksellinen? |
 |---|---|---|
-| `LISENSSI_JWT_SECRET` | Maksumuuri pois, sisältö julkista | **Kyllä** – hätäkatkaisu |
 | `CRON_SECRET` | Cron-endpointit avoimia | Ei |
 | `UPSTASH_REDIS_REST_*` | Rate limit vain instanssikohtainen | Osin |
 
-Ensimmäinen on tarkoituksellinen: jos muuri rikkoutuu kesken koulupäivän,
-ympäristömuuttujan poisto avaa sisällön ja opetus jatkuu. Ks.
-[08 – Julkaisu](08-julkaisu.md).
+Molemmat on syytä pitää asetettuina.
 
-Kaksi muuta on syytä pitää asetettuina.
+**Maksumuuri ei ole fail-open (muutettu 28.11.2026).** Jos `LISENSSI_JWT_SECRET`
+puuttuu, materiaali on kiinni kaikilta (huoltosivu 503) eikä auki. Hätäkatkaisu
+tehdään erillisellä muuttujalla `MAKSUMUURI_POIS=1`. Ks.
+[08 – Julkaisu](08-julkaisu.md). Aamun vahti hälyttää kummastakin tilasta.
 
 ---
 

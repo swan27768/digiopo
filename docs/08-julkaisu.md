@@ -147,11 +147,18 @@ tuotantokantaan on ajettu ja milloin.
 
 Jos maksumuuri rikkoutuu kesken koulupäivän eikä syy selviä nopeasti:
 
-**Vercel → Settings → Environment Variables → poista `LISENSSI_JWT_SECRET` →
+**Vercel → Settings → Environment Variables → lisää `MAKSUMUURI_POIS` = `1` →
 Redeploy.**
 
-Muuri menee pois päältä (fail-open) ja koko sisältö avautuu kaikille. Opetus
-jatkuu, ja korjaus voidaan tehdä rauhassa. Muista palauttaa muuttuja jälkeenpäin.
+Muuri menee pois päältä ja koko sisältö avautuu kaikille. Opetus jatkuu, ja
+korjaus voidaan tehdä rauhassa. `LISENSSI_JWT_SECRET` pysyy paikallaan, joten
+opettajan kirjautuminen toimii edelleen. Aamun vahti (`tarkista-virheet`)
+muistuttaa sähköpostilla joka päivä, kun katkaisu on päällä.
+
+Palautus: poista `MAKSUMUURI_POIS` → Redeploy.
+
+⚠️ **Älä poista `LISENSSI_JWT_SECRET`-muuttujaa.** Muuri on fail-closed: ilman
+salaisuutta materiaali menee kiinni kaikilta (huoltosivu 503).
 
 ---
 

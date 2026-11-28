@@ -36,7 +36,7 @@ on dokumentaatio, ei asetustiedosto — mikään tuotannossa ei lue sitä.
 |---|---|---|
 | `SUPABASE_URL` | Kaikki 12 API-funktiota | Mikään palvelinpuolen toiminto ei toimi |
 | `SUPABASE_SERVICE_KEY` | Sama | Sama |
-| `LISENSSI_JWT_SECRET` | Maksumuuri: `middleware.js`, `api/lisenssi.js`, `api/_lib/opettaja.js` | **Maksumuuri on pois päältä** – sisältö on julkista |
+| `LISENSSI_JWT_SECRET` | Maksumuuri: `middleware.js`, `api/lisenssi.js`, `api/_lib/opettaja.js` | **Materiaali on kiinni kaikilta** – huoltosivu 503 (fail-closed) |
 | `ADMIN_DASHBOARD_KEY` | `api/admin-tilastot.js`, `admin-viesti.js`, `jarjestys.js` | Hallintapaneeliin ei pääse |
 
 `LISENSSI_JWT_SECRET` ja `ADMIN_DASHBOARD_KEY` keksitään itse. Riittävän pitkä
@@ -337,6 +337,7 @@ Kun kaikki on pystyssä, varmista:
 - [ ] Opettajakirjautuminen toimii päästä päähän: linkki tulee, avautuu
       oikeaan osoitteeseen ja hallintasivu aukeaa
 
-Jos suojattu sivu **ei** ohjaa portille, `LISENSSI_JWT_SECRET` puuttuu ja muuri
-on pois päältä. Tämä on tarkoituksellinen turvaventtiili: ympäristömuuttujan
-poistaminen on nopein tapa perua maksumuuri, jos se rikkoutuu kesken koulupäivän.
+Jos suojattu sivu näyttää **huoltosivun**, `LISENSSI_JWT_SECRET` puuttuu.
+Jos sisältö aukeaa **ilman porttia**, hätäkatkaisu `MAKSUMUURI_POIS=1` on päällä.
+Hätäkatkaisu on nopein tapa ohittaa maksumuuri, jos se rikkoutuu kesken
+koulupäivän – ks. [08 – Julkaisu](08-julkaisu.md).
