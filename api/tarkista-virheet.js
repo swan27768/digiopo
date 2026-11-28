@@ -1,6 +1,7 @@
 // DigiOpo – Virhehälytysvahti
 // Vercel Cron Job: ajaa kerran päivässä (Hobby-tilaus sallii vain päivittäisen ajastuksen)
 // Tarkistaa onko api_virheet-tauluun tullut uusia rivejä edellisen 24h aikana.
+// Tarkistaa myös, että maksumuuri on päällä (LISENSSI_JWT_SECRET asetettu).
 // Jos on, lähettää yhteenvetosähköpostin adminille (ryhmiteltynä endpointeittain).
 //
 // Vercel cron config on tiedostossa vercel.json
@@ -100,6 +101,39 @@ async function laheta_halytys(virheet) {
   });
 }
 
+// Maksumuurin vahti: middleware.js on fail-open, eli jos LISENSSI_JWT_SECRET
+// puuttuu Vercelin ympäristömuuttujista, KOKO suojattu sisältö on avoinna
+// kaikille. Tämä tarkistus hälyttää siitä joka päivä, kunnes muuttuja on palautettu.
+async function laheta_muurihalytys() {
+  const aika = new Date().toLocaleString('fi-FI', { timeZone: 'Europe/Helsinki' });
+  const html = `<!DOCTYPE html>
+<html lang="fi">
+<body style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;padding:32px 20px;color:#0f2540">
+  <h2 style="color:#dc2626">🔓 DigiOpo – maksumuuri on POIS PÄÄLTÄ</h2>
+  <p>Ympäristömuuttujaa <strong>LISENSSI_JWT_SECRET</strong> ei löydy tuotannosta. Silloin middleware päästää
+  kaikki pyynnöt läpi, ja oppimateriaali on luettavissa ilman lisenssiä.</p>
+  <p><strong>Korjaus:</strong> Vercel → Project → Settings → Environment Variables → lisää LISENSSI_JWT_SECRET
+  (Production) → tee uusi julkaisu (Redeploy).</p>
+  <p>Jos muuri on tarkoituksella pois (rollback), tämä viesti tulee joka päivä, kunnes muuttuja palautetaan.</p>
+  <p style="font-size:12px;color:#7a9ab5;margin-top:24px">Lähetetty ${aika}. Automaattinen hälytys (tarkista-virheet-cron).</p>
+</body>
+</html>`;
+
+  await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: `DigiOpo Vahti <${FROM_EMAIL}>`,
+      to: [ADMIN_EMAIL],
+      subject: '🔓 DigiOpo: maksumuuri on pois päältä (LISENSSI_JWT_SECRET puuttuu)',
+      html,
+    }),
+  });
+}
+
 export default async function handler(req, res) {
   // Vercel cron kutsuu GET-metodilla
   if (req.method !== 'GET') {
@@ -115,8 +149,17 @@ export default async function handler(req, res) {
     }
   }
 
+  // Maksumuurin vahti ajetaan ensin, jotta se toimii vaikka Supabase-asetukset puuttuisivat.
+  const muuriPaalla = Boolean(process.env.LISENSSI_JWT_SECRET);
+  if (!muuriPaalla) {
+    console.error('MAKSUMUURI POIS PÄÄLTÄ: LISENSSI_JWT_SECRET puuttuu');
+    if (RESEND_API_KEY && ADMIN_EMAIL) {
+      try { await laheta_muurihalytys(); } catch (e) { console.error('Muurihälytyksen lähetys epäonnistui:', e.message); }
+    }
+  }
+
   if (!SUPABASE_URL || !SUPABASE_SERVICE_KEY) {
-    return res.status(500).json({ ok: false, virhe: 'palvelin_ei_konfiguroitu' });
+    return res.status(500).json({ ok: false, virhe: 'palvelin_ei_konfiguroitu', muuriPaalla });
   }
 
   try {
@@ -130,11 +173,11 @@ export default async function handler(req, res) {
     if (halyta && virheet.length > 0 && RESEND_API_KEY && ADMIN_EMAIL) {
       await laheta_halytys(virheet);
       console.log(`Virhehälytys lähetetty: ${virheet.length} virhettä (muut: ${muut}, kelloheitot: ${kelloheitot})`);
-      return res.status(200).json({ ok: true, halytys: true, maara: virheet.length, muut, kelloheitot });
+      return res.status(200).json({ ok: true, halytys: true, maara: virheet.length, muut, kelloheitot, muuriPaalla });
     }
 
     console.log(`Virheitä ${TARKASTELUIKKUNA_H}h aikana: ${virheet.length} (muut: ${muut}, kelloheitot: ${kelloheitot}) – ${halyta ? 'ei RESEND_API_KEY/ADMIN_EMAIL' : 'ei hälytyskynnystä, hälytystä ei lähetetty'}`);
-    return res.status(200).json({ ok: true, halytys: false, maara: virheet.length, muut, kelloheitot });
+    return res.status(200).json({ ok: true, halytys: false, maara: virheet.length, muut, kelloheitot, muuriPaalla });
   } catch (err) {
     console.error('tarkista-virheet virhe:', err.message);
     await kirjaaVirhe('tarkista-virheet', err);
