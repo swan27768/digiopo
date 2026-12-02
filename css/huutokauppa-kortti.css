@@ -356,6 +356,24 @@
     .sanasto-lista strong { color: #5b21b6; }
     @media (max-width: 640px) { .sanasto-lista { grid-template-columns: 1fr; } }
 
+
+    /* ── Tilauskortit (oma sivu) ── */
+    .jaljella-rivi { justify-content: flex-end; margin: 10px 0 0; }
+    .ohjeruutu p + p { margin-top: 6px; }
+    .tilaus-sivu { max-width: 900px; margin: 28px auto 0; }
+    .tilaus-sivu h2 { font-size: 1.05rem; color: #5b21b6; margin-bottom: 14px; text-align: center; }
+    .tilaus-ruudukko { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .tilauskortti { background: white; border: 2.5px dashed #7c3aed; border-radius: 14px; padding: 14px 16px; break-inside: avoid; page-break-inside: avoid; }
+    .tilaus-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .tilaus-badge { background: #be185d; color: white; font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+    .tilaus-salainen { font-size: 0.68rem; color: #be185d; font-weight: 700; }
+    .tilaus-otsikko { font-size: 1.05rem; color: #4c1d95; font-weight: 900; margin-bottom: 6px; }
+    .tilaus-tilanne { font-size: 0.85rem; color: #334155; line-height: 1.45; margin-bottom: 10px; }
+    .tilaus-tarvitaan { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #7c3aed; margin-bottom: 6px; }
+    .tilaus-lista { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+    .tilaus-lista li { background: #ede9fe; border-radius: 8px; padding: 6px 10px; font-weight: 700; font-size: 0.9rem; color: #1e1b4b; }
+    .tilaus-lista li::before { content: "★ "; color: #7c3aed; }
+
     /* ── TULOSTUS ── */
     @media print {
       body { background: white; padding: 0; }
@@ -365,5 +383,7 @@
       .opettaja-kortti { margin-bottom: 18px; }
       .sanasto-sivu { page-break-before: always; break-before: page; margin: 0 auto; }
       .sanasto-lista li { break-inside: avoid; }
+      .tilaus-sivu { page-break-before: always; break-before: page; margin: 0 auto; }
+      .tilaus-ruudukko { grid-template-columns: 1fr 1fr; }
       @page { margin: 14mm 12mm; size: A4; }
     }
