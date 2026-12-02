@@ -4,6 +4,11 @@
  * Kortti näyttää yhden lauseen kerrallaan satunnaisessa järjestyksessä (ei toistoja
  * yhden kierroksen aikana). "Näytä vahvuus" paljastaa, mitä vahvuutta lause kuvaa.
  *
+ * Kierroksen järjestys ja kohta tallennetaan selaimeen (localStorage). Kun sivu
+ * avataan seuraavalla tunnilla, jatketaan niistä lauseista, joita ei vielä ole
+ * näytetty – vanhoja ei tarvitse käydä uudelleen läpi. Kun kaikki on näytetty,
+ * "Aloita alusta" sekoittaa uuden kierroksen.
+ *
  * Lauseet luetaan sivun omista <li data-vahvuus="…">-elementeistä, jotta
  * käännökset (data-i18n) toimivat ilman erillistä dataa. Ilman JavaScriptiä lista
  * jää näkyviin tavallisena listana (.lammittely-js piilottaa sen vasta kun
@@ -37,14 +42,42 @@
     return el ? el.textContent.trim() : '';
   }
 
+  var AVAIN = 'digiopo-vahvuuslammittely-7lk';
+
+  function tallenna() {
+    try { localStorage.setItem(AVAIN, JSON.stringify({ n: n, jono: jono, i: i })); } catch (e) {}
+  }
+
+  // Palauttaa tallennetun kierroksen, jos se on ehjä ja lauseiden määrä sama.
+  function lataa() {
+    try {
+      var d = JSON.parse(localStorage.getItem(AVAIN) || 'null');
+      if (!d || d.n !== n || !Array.isArray(d.jono) || d.jono.length !== n) return false;
+      var nahty = {};
+      for (var k = 0; k < n; k++) {
+        var v = d.jono[k];
+        if (typeof v !== 'number' || v < 0 || v >= n || nahty[v]) return false;
+        nahty[v] = true;
+      }
+      if (typeof d.i !== 'number' || d.i < 0 || d.i >= n) return false; // kierros loppu → uusi
+      jono = d.jono;
+      i = d.i;
+      return true;
+    } catch (e) { return false; }
+  }
+
   function sekoita() {
+    var edellinen = jono.length ? jono[jono.length - 1] : -1;
     jono = [];
     for (var k = 0; k < n; k++) jono.push(k);
     for (var a = n - 1; a > 0; a--) {
       var b = Math.floor(Math.random() * (a + 1));
       var tmp = jono[a]; jono[a] = jono[b]; jono[b] = tmp;
     }
+    // Ettei uusi kierros ala samalla lauseella, jolla edellinen loppui
+    if (n > 1 && jono[0] === edellinen) { jono[0] = jono[1]; jono[1] = edellinen; }
     i = 0;
+    tallenna();
   }
 
   function vahvuudenNimi(li) {
@@ -88,6 +121,7 @@
       nykyinen = jono[i];
       i += 1;
       tila = 'lause';
+      tallenna();
     }
     piirra();
   }
@@ -153,7 +187,7 @@
   // Kielenvaihto: päivitä näkyvät tekstit uudelle kielelle
   document.addEventListener('digiopo:langchange', piirra);
 
-  sekoita();
+  if (!lataa()) sekoita();
   root.classList.add('lammittely-js');
   piirra();
 })();
