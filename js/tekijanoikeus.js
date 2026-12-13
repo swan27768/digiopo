@@ -10,7 +10,7 @@
   var TEKIJA = "DigiOpo Palvelut · Olga Lenskaja";
   var SIVU_TEKSTI = "© " + VUOSI + " " + TEKIJA + ". Kaikki oikeudet pidätetään. " +
     "Sisältöä ei saa kopioida tai levittää ilman kirjallista lupaa.";
-  var KORTTI_TEKSTI = "© " + VUOSI + " DigiOpo · Olga Lenskaja";
+  var KORTTI_TEKSTI = "© " + VUOSI + " DigiOpo · Omilla Jäljillä";
 
   // Tulostettavat kortit: sivupolku -> CSS-valitsin korteille.
   var KORTIT = {
