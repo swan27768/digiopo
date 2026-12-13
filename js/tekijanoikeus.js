@@ -7,7 +7,7 @@
   "use strict";
 
   var VUOSI = "2026";
-  var TEKIJA = "DigiOpo Palvelut · Olga Lenskaja";
+  var TEKIJA = "DigiOpo · Omilla Jäljillä";
   var SIVU_TEKSTI = "© " + VUOSI + " " + TEKIJA + ". Kaikki oikeudet pidätetään. " +
     "Sisältöä ei saa kopioida tai levittää ilman kirjallista lupaa.";
   var KORTTI_TEKSTI = "© " + VUOSI + " DigiOpo · Omilla Jäljillä";

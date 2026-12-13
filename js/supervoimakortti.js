@@ -59,7 +59,7 @@
     otsikko.appendChild(el("span", null, "!"));
     s.appendChild(otsikko);
     s.appendChild(el("p", "sk-teksti", "Selvisit yläkoulun ensimmäisestä syksystä! Uusi koulu, uudet opettajat ja loputtomat käytävät – ja silti löysit perille. Ainakin useimmiten."));
-    s.appendChild(el("p", "sk-teksti", "Opo-tunneilla opit, miten opit parhaiten, mikä saa sinut innostumaan ja miten koeviikosta selvitään. Opit myös tuntemaan itsesi vähän paremmin."));
+    s.appendChild(el("p", "sk-teksti", "Opo-tunneilla huomasit, miten opit parhaiten ja mikä saa sinut innostumaan. Sait vinkkejä yläkoulusta selviytymiseen ja opit tuntemaan itsesi vähän paremmin."));
     yla.appendChild(s);
     k.appendChild(yla);
 
