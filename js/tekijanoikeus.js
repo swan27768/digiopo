@@ -21,6 +21,7 @@
     "/tehtavat/murhamysteeri.html": ".clue-card, .form-card",
     "/tehtavat/motivaatiohuutokauppa.html": ".ongelmakortti",
     "/tehtavat/vahvuushuutokauppa.html": ".ryhmakortti",
+    "/tehtavat/supervoimakortti.html": ".sk-kortti",
     "/tehtavat/unelmatoimisto.html": ".unelmakortti",
     "/tehtavat/toivelaput.html": ".toivelappu",
     "/tehtavat/maailma_tarvitsee_sinua_opettaja.html": ".tuloskortti, .skenaariokortti",
@@ -78,6 +79,9 @@
       k.appendChild(m);
     }
   }
+
+  // JS:llä uudelleen piirtävät sivut (esim. Supervoimakortti) kutsuvat tätä piirron jälkeen.
+  window.tkoKorttiMerkinnat = korttiMerkinnat;
 
   function kaynnista() {
     tyyli();

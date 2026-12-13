@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Supervoimakortti – tulostettavat kortit</title>
+  <link rel="stylesheet" href="/vendor/fonts/fonts.css" />
+  <link rel="stylesheet" href="../css/supervoimakortti.css" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="manifest" href="../manifest.json" />
+  <meta name="theme-color" content="#7c3aed" />
+  <script src="../js/lisenssiportti.js"></script>
+  <script src="../js/seuranta.js" defer></script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+
+  <!-- ═══ OPETTAJAN NÄKYMÄ — ei tulostu ═══ -->
+  <main class="sk-muokkain">
+    <header class="sk-otsikko">
+      <h1>Supervoimakortti</h1>
+      <p>Onnittelukortti, jonka oppilas saa 7. luokan opo-tuntien lopuksi.</p>
+    </header>
+
+    <section class="sk-laatikko" aria-labelledby="sk-ohje-otsikko">
+      <h2 id="sk-ohje-otsikko">Näin teet kortit</h2>
+      <ol class="sk-ohje">
+        <li><strong>Valitse korttien määrä</strong> ja halutessasi ryhmä ja lukuvuosi. Arkille tulee neljä korttia.</li>
+        <li><strong>Tulosta ja leikkaa</strong> kortit irti.</li>
+        <li><strong>Kirjoita käsin</strong> oppilaan nimi ja kolme supervoimaa. Katso supervoimat oppilaan palauttamista tehtävistä, esimerkiksi Supervoimat-pelin PDF:stä ja itsearvioinnista.</li>
+      </ol>
+    </section>
+
+    <section class="sk-laatikko" aria-labelledby="sk-asetukset-otsikko">
+      <h2 id="sk-asetukset-otsikko">Kortin tiedot</h2>
+      <div class="sk-asetukset">
+        <label>Korttien määrä
+          <input type="number" id="sk-maara" min="1" max="200" step="1" value="4" inputmode="numeric" />
+        </label>
+        <label>Ryhmä <span class="sk-vapaa">(vapaaehtoinen)</span>
+          <input type="text" id="sk-ryhma" maxlength="30" placeholder="esim. 7B" autocomplete="off" />
+        </label>
+        <label>Lukuvuosi <span class="sk-vapaa">(vapaaehtoinen)</span>
+          <input type="text" id="sk-vuosi" maxlength="20" placeholder="esim. 2026–2027" autocomplete="off" />
+        </label>
+      </div>
+    </section>
+
+    <div class="sk-tulosta-rivi">
+      <button type="button" class="sk-btn sk-btn--iso" id="sk-tulosta">Tulosta kortit</button>
+    </div>
+    <p class="sk-tulostusohje" id="sk-tulostusohje" aria-live="polite"></p>
+
+    <section class="sk-laatikko" aria-labelledby="sk-esikatselu-otsikko">
+      <h2 id="sk-esikatselu-otsikko">Esikatselu</h2>
+      <div class="sk-esikatselu" id="sk-esikatselu"></div>
+    </section>
+  </main>
+
+  <!-- ═══ TULOSTE — näkyy vain tulostaessa ═══ -->
+  <div class="sk-tuloste" id="sk-tuloste" aria-hidden="true"></div>
+
+  <script src="../js/supervoimakortti.js" defer></script>
+  <script src="/js/tekijanoikeus.js" defer></script>
+</body>
+</html>
