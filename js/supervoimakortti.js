@@ -6,8 +6,7 @@
 (function () {
   "use strict";
 
-  /* Väliaikainen kuva: vaihda tähän uuden kuvan polku, kun se on valmis. */
-  var KUVA = "../images/vahvuudet_peili.webp";
+  var KUVA = "../images/supervoimakortti_tahti.webp";
   var AVAIN = "supervoimakortti.v2";
   var KORTTEJA_ARKILLA = 4;
   var MAKS = 200;
@@ -47,7 +46,7 @@
     var yla = el("div", "sk-yla");
     var kuva = el("div", "sk-kuva");
     var img = document.createElement("img");
-    img.src = KUVA; img.alt = ""; img.width = 1448; img.height = 1086;
+    img.src = KUVA; img.alt = ""; img.width = 634; img.height = 1086;
     kuva.appendChild(img);
     yla.appendChild(kuva);
 
